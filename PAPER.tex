@@ -1,0 +1,836 @@
+\documentclass[11pt]{article}
+% Omit the local timestamp and path-dependent ID.
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\usepackage[margin=1in,letterpaper]{geometry}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor}
+\definecolor{ink}{RGB}{19,67,103}
+\usepackage[colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,
+  pdftitle={Locally finite groups as exact products of two p-groups},pdfauthor={Ali Uyar}]{hyperref}
+\usepackage{bookmark}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\ExplSyntaxOn
+\NewDocumentCommand{\doi}{m}{
+  \tl_if_in:nnTF {#1}{@@}{DOI~pending}{\doilink{#1}}
+}
+\ExplSyntaxOff
+\emergencystretch=2em
+\raggedbottom
+\clubpenalty=8000
+\widowpenalty=8000
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\title{\textbf{Locally finite groups as exact products\\of two \textit{p}-groups}\\[4pt]
+\large Shunkov's question and a criterion for finite embeddings}
+\author{Ali Uyar\\
+\small Independent Researcher, Austria\\
+\small \href{https://orcid.org/0009-0005-7490-8446}{ORCID 0009-0005-7490-8446}
+\quad $\cdot$ \quad \href{https://aliuyar.dev}{aliuyar.dev}}
+\date{16 December 2026}
+
+\newcommand{\F}{\mathbf F}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\tr}{\mathsf T}
+\newcommand{\dual}{^{-\tr}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\sep}{\mathrel{\perp}}
+\newcommand{\src}{https://github.com/aliuyar1234/kourovka-2-84-shunkov-factorizations-lean4}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For every prime $p$ we construct a countably infinite locally finite
+group $G=AB$ with $A$ and $B$ both $p$-groups, $A\cap B=1$, and
+a subgroup $K$ containing a copy of every countable locally finite
+group. In particular $S_5$ embeds in $G$, answering V.~P.~Shunkov's
+Problem~2.84 in the \emph{Kourovka Notebook} in the negative.
+We characterize the pairs of intersections that a finite group can
+have with two disjoint $p$-subgroups whose product covers it in a
+finite overgroup. A single factorization for each $p$ realizes all
+admissible triples of intersections with $A,B,K$. The proof
+first places a prescribed element in a product of opposite
+unitriangular groups. A second finite extension, by a permutation
+module on cosets, prevents nonidentity elements of one factor from
+becoming conjugate to elements of the other.
+\end{abstract}
+
+\noindent\small\textbf{MSC 2020.} 20F50, 20D40, 20E22. \quad
+\textbf{Keywords.} Locally finite groups, exact factorization, $p$-groups.\par
+\noindent\textbf{Preprint and Lean sources.} \doi{10.5281/zenodo.25305757}
+\quad $\cdot$ \quad \href{\src}{Lean sources and verification}.\par
+\medskip\noindent\textbf{Status.} Lean 4 checks the main theorems end to end using only the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. Independent human peer review is pending.\par\normalsize
+
+\section{Shunkov's question}
+
+In the second issue of the \emph{Kourovka Notebook}, V.~P.~Shunkov
+asks \cite[Problem~2.84, p.~9]{KN}
+\begin{quote}
+Suppose that a locally finite group $G$ is a product of two locally
+nilpotent subgroups. Is $G$ necessarily locally soluble?
+\end{quote}
+Amberg asks the same question in his survey \cite[\S5.2, p.~16]{Amberg}.
+Here a local property is required of every finitely generated subgroup.
+A product $G=AB$ is \emph{exact} if $A\cap B=1$, or equivalently if
+each element has a unique expression $ab$ with $a\in A$ and $b\in B$.
+
+\begin{theorem}\label{thm:negative}
+For every prime $p$ there is a countably infinite locally finite group
+$G=AB$ with an exact factorization by two $p$-groups and with a
+subgroup isomorphic to $S_5$. In particular, both factors are locally
+nilpotent and $G$ is not locally soluble.
+\end{theorem}
+
+The obstruction in this theorem already occurs inside a finite subgroup.
+By the Kegel--Wielandt theorem \cite{Kegel,Wielandt}, a finite group
+which is the product of two nilpotent subgroups is soluble. In our
+case a finite group factorized by two $p$-subgroups would itself be a
+$p$-group, by counting. Thus the copy of $S_5$ cannot even lie in a
+finite subgroup which inherits the factorization. The construction
+covers each finite subgroup by a product in a larger finite group.
+The ambient group at that step need not be covered. This distinction
+is essential.
+
+\subsection*{Finite subgroups and their intersections}
+
+Write $P\sep_H Q$ if $P,Q\le H$ and
+\[
+                  P\cap hQh^{-1}=1\qquad(h\in H).
+\]
+This symmetric condition will be called \emph{separation}. A
+$p$-group means a group in which every element has $p$-power order.
+An embedding is an injective homomorphism. For an embedding $f$ we
+call the inverse image of a subgroup its \emph{trace}.
+
+\begin{theorem}[Finite covering criterion]\label{thm:finite}
+Let $H$ be finite, $P,Q\le H$, and $p$ a prime. The following are
+equivalent.
+\begin{enumerate}
+\item There is an embedding of $H$ in a finite group $D$ with
+$p$-subgroups $X,Y$ such that, identifying $H$ with its image,
+\[
+           X\cap Y=1,\qquad H\subseteq XY,\qquad
+           X\cap H=P,\qquad Y\cap H=Q.
+\]
+\item $P$ and $Q$ are $p$-groups and $P\sep_H Q$.
+\end{enumerate}
+When these conditions hold we can require $X\sep_D Y$.
+\end{theorem}
+
+For necessity, take $u=hvh^{-1}$ with $u\in P$, $v\in Q$. Write
+$h=xy$ with $x\in X$, $y\in Y$. Then
+$x^{-1}ux=yvy^{-1}\in X\cap Y$, so $u=1$. This also proves that the
+two factors in any exact factorization are separated.
+
+For example, $\langle(12)\rangle$ and $\langle(34)\rangle$ in $S_4$
+meet trivially, yet they cannot occur as these two traces, since
+they are conjugate in $S_4$. At the other extreme, taking $P=Q=1$
+shows that \emph{every} finite group can be covered while meeting each
+of the two covering subgroups trivially.
+
+\begin{theorem}[Simultaneous realization]\label{thm:universal}
+For each prime $p$ one can choose $G,A,B$ in
+Theorem~\ref{thm:negative} and a subgroup $K\le G$ with the following
+properties.
+\begin{enumerate}
+\item $A\sep_G K$ and $B\sep_G K$. Every embedding $u:I\to K$ of a
+finite group extends along every embedding $v:I\to J$ into a finite
+group, in the sense that there is an embedding $w:J\to K$ with $wv=u$.
+In particular, every countable locally finite group embeds in $K$.
+\item For any finite group $H$ and $P,Q,R\le H$ there is an embedding
+$f:H\to G$ with
+\[
+            f^{-1}(A)=P,\qquad f^{-1}(B)=Q,\qquad f^{-1}(K)=R
+\]
+if and only if $P$ and $Q$ are $p$-groups and
+\[
+                P\sep_H Q,\qquad P\sep_H R,\qquad Q\sep_H R .
+\]
+\end{enumerate}
+\end{theorem}
+
+Taking $R=1$ realizes every admissible pair in a single factorization.
+The extension property in part~1 is the one familiar from P.~Hall's
+universal locally finite group \cite{Hall}. It is useful to distinguish
+$K$ from $G$. In Hall's group all subgroups of order $p$ are conjugate,
+whereas $A$ and $B$ each contain such a subgroup and are separated.
+
+\subsection*{Relation to previous work}
+
+For background on products of groups see Amberg, Franciosi and
+de Giovanni~\cite{AFG}. Several additional hypotheses give positive answers.
+Franciosi, de Giovanni and Sysak \cite[p.~171]{FGS} recall the cases
+where both factors are locally nilpotent FC-groups, or one is abelian
+and the other locally nilpotent. They prove that two hypercentral
+factors, at least one an FC-group, give a radical group. See also
+\cite{Radical,Hofling} for the role of radicality and the question of
+when subgroups inherit a factorization.
+
+The distinction between solubility and local solubility matters here.
+Li, Nasybullov and Gong \cite[Theorem~1]{LNG} give finite soluble
+groups of unbounded derived length with an abelian factor and a
+nilpotent factor of class at most two. Every finite subgroup of an
+arbitrary direct product of soluble groups is soluble, since finitely
+many coordinates separate its elements. More generally a residually
+finite product of two locally nilpotent groups has only soluble finite
+subgroups. Indeed its finite quotients are soluble by Kegel--Wielandt,
+and each finite subgroup embeds in some finite quotient.
+
+Sysak's radical modules \cite{Sysak} give locally finite products of
+two $p$-groups with elements of order prime to $p$.
+In these examples $G=AB=AM$ with $M$ abelian and normal, so every
+finite subgroup is abelian-by-nilpotent. Belyaev's method for inert
+factorizations \cite{Belyaev} covers a diagonal finite subgroup $H$ by
+$XY$ with $X,Y$ normalizing each other and $H\cap X=H\cap Y=1$.
+Then $H$ embeds in $XY/X$, a quotient of $Y$. Thus for nonsoluble $H$
+even $Y$ alone cannot be locally nilpotent. Dalle Molle constructs
+a maximal subgroup of Hall's group which is a $p$-group
+\cite{DalleMolle}. Maximality alone does not give a second factor.
+
+\subsection*{Plan of the proof}
+
+Suppose $P,Q$ are $p$-subgroups with $P\sep_H Q$ and fix $g\in H$. We first make $g$ a product $xy$
+in a finite linear group with $P\le X$, $Q\le Y$ and $X\cap Y=1$.
+The main point is to choose two flags which work simultaneously for
+$1$ and $g$ and also give enough control of the pivots to remove the
+diagonal part. Opposite unitriangular groups are conjugate, so one
+cannot iterate this construction directly. We lift the factorization
+to an extension by coset weights. An orbit sum in characteristic $p$
+then rules out the unwanted conjugacies. Iterating these two steps gives
+Theorem~\ref{thm:negative}. A second application of the orbit sum
+allows us to enlarge $K$ while preserving separation.
+
+\section{The finite linear construction}\label{sec:linear}
+
+We work throughout with a fixed prime $p$. We identify an embedded
+group with its image whenever there is no ambiguity.
+
+\begin{lemma}\label{lem:weak}
+Let $H$ be finite and let $P,Q$ be $p$-subgroups of $H$ with
+$P\sep_H Q$. Given $g\in H$, there is a finite group $D$ containing
+$H$ and there are $p$-subgroups $X,Y\le D$ with
+\begin{equation}\label{eq:weak}
+              X\cap H=P,\qquad Q\le Y,\qquad X\cap Y=1,
+              \qquad g\in XY .
+\end{equation}
+\end{lemma}
+
+The asymmetry in \eqref{eq:weak} is deliberate. The next extension will
+give the exact trace on the right as well. If $g\in PQ$, take $D=H$,
+$X=P$ and $Y=Q$. Assume for the rest of this section that $g\notin PQ$.
+
+\subsection{The two pairing matrices}
+
+Put $h=|H|$, $m=2h+1$ and $N=mh$. Take a sufficiently large finite
+field $k$ of characteristic $p$, of order $q$, and fix
+$\alpha\in k$ with $\alpha^p\ne\alpha$. The size required below depends
+only on $h$ and $p$. Write $V$ for $m$ copies of the regular module
+$k[H]$. Denote the action by $\rho$ and the standard basis by
+$e_{x,d}$, where $x\in H$ and $1\le d\le m$. Thus
+$\rho(a)e_{x,d}=e_{ax,d}$. Use the standard dot product on these
+coordinates, so that $\rho(a)^\tr=\rho(a)^{-1}$.
+
+Call an ordered basis adapted to a subgroup if each basis vector is
+taken into itself plus the span of the preceding vectors. Every finite
+$p$-group acting linearly on a finite-dimensional $k$-space has an
+adapted basis. Indeed, on each nonzero quotient by an invariant
+subspace the number of fixed points is divisible by $p$, by counting
+orbits. One fixed point is zero, so another can be lifted to the next
+basis vector.
+
+Choose bases of one copy adapted to $P$ and $Q$, respectively, with
+matrices $U_0$ and $W_0$ in the standard coordinates. Fix an ordering of
+$H$ for the column labels. Order the $N$ indices by copy first and then
+by this ordering. Write $\bar U,\bar W$ for the block diagonal matrices
+obtained by repeating $U_0,W_0$ in all copies. Let
+\[
+  U=T\bar U,\qquad W=S\bar W,\qquad
+  T\in\operatorname{End}_{kP}(V),\quad S\in\operatorname{End}_{kQ}(V).
+\]
+These choices form a vector space of pairs $(T,S)$. At first singular
+maps are allowed. Whenever $U,W$ are invertible their columns are
+adapted to $P,Q$, respectively. We study
+\[
+                    M_b=U^\tr\rho(b)W,\qquad b\in\{1,g\}.
+\]
+For a set of indices $s$ let $\Delta_s(M)$ denote the principal minor
+on $s$, with $\Delta_\varnothing(M)=1$. For each position $i$ let
+$s$ be the set of earlier indices and $t=s\cup\{i\}$. When defined,
+write
+\[
+ \lambda_i(M)=\frac{\Delta_t(M)}{\Delta_s(M)},\qquad
+ a_i=\frac{\lambda_i(M_g)}{\lambda_i(M_1)} .
+\]
+
+\begin{lemma}\label{lem:flags}
+One can choose $T,S$ such that all leading principal minors of both
+$M_1$ and $M_g$ are nonzero and $a_i^p\ne a_i$ at every position.
+Moreover, the stabilizer in $H$ of the line through the first column
+of $U$ is exactly $P$.
+\end{lemma}
+
+\begin{proof}
+At a fixed position consider the polynomial test
+\begin{equation}\label{eq:test}
+ \xi^p\eta-\eta^p\xi\ne 0,\qquad
+ \xi=\Delta_t(M_g)\Delta_s(M_1),\qquad
+ \eta=\Delta_s(M_g)\Delta_t(M_1).
+\end{equation}
+It says exactly that the four minors are nonzero and
+$(\xi/\eta)^p\ne\xi/\eta$. Its degree in the entries of $T,S$ is at
+most $4N(p+1)$, since each entry of $M_b$ has degree at most two.
+
+We use the following elementary observation. If several polynomial
+nonvanishing conditions on a $k$-vector space can each be met and
+their total degree is less than $q$, they can be met simultaneously.
+Combine two witnesses along the affine line joining them. The two
+polynomials restrict to nonzero polynomials, each nonzero at its own
+endpoint. Their product cannot vanish everywhere on the line. Iterating
+with the product of the previous conditions proves the observation.
+It suffices here, for example, to take
+\[
+                 q>4N(p+1)(N+1)+4N+2h.
+\]
+
+\paragraph{Controlling a single copy.}
+Suppose that the position $i$ is in copy $d$ and there are at most $h$
+earlier copies. We take $T,S$ to act as the identity on those earlier
+copies. There are at least $h$ later copies. We claim that we can send
+the vectors of copy $d$ into these spare copies so as to prescribe
+\emph{both} $(d,d)$ blocks of $T^\tr\rho(b)S$ arbitrarily.
+
+Assign distinct spare copies $c(Px)$ to the orbits $Px$ of $P$ on $H$.
+Set $Te_{x,d}=e_{x,c(Px)}$. For each representative $y$ of an orbit
+$Qy$, choose a vector $w_y$ supported on the spare copies and put
+$Se_{vy,d}=\rho(v)w_y$ for $v\in Q$. These prescriptions are equivariant
+and extend by zero on the remaining copies. The entry in row $x$ and
+column $vy$ of the specified block is
+\begin{equation}\label{eq:positions}
+                  w_y\bigl(v^{-1}b^{-1}x,c(Px)\bigr).
+\end{equation}
+For fixed $y$ the coordinates in \eqref{eq:positions} are distinct as
+$(x,v,b)$ varies. Indeed, equality with the coordinate for
+$(x',v',b')$ gives
+\[
+                  x'x^{-1}=b'v'v^{-1}b^{-1}\in P .
+\]
+If $b=b'$, separation gives $x=x'$ and $v=v'$. If $b\ne b'$, after
+interchanging the triples we have $b=1$, $b'=g$, so $g\in PQ$, a
+contradiction. The vectors for different $y$ are independent choices.
+This proves the claim.
+
+In the $(d,d)$ blocks of $M_1,M_g$ we may therefore arrange $I_h$ and
+$\alpha I_h$, by undoing the fixed left and right multipliers $U_0^\tr$
+and $W_0$. All mixed blocks between this copy and earlier copies are
+zero. On each earlier copy the whole block $U_0^\tr\bigl(\rho(b)|_{k[H]}\bigr)W_0$
+is invertible. The two pivots at $i$ are consequently $1$ and $\alpha$,
+as required. The same argument works with any set of at most $h$ whole
+copies, any subset of one further copy, and one new position in that
+copy. Only the invertibility of $U_0,W_0$ was used.
+
+\paragraph{Working from the other end.}
+If more than $h$ copies precede copy $d$, at most $h$ follow it.
+For an invertible matrix $L$ put $L^*=L\dual$. Apply the preceding
+argument to $U_0^*,W_0^*$ and the two sets $t^c\subset s^c$, which
+differ by $i$. In this argument impose also the invertibility of the
+two equivariant maps. It is a separate nonvanishing condition, met by
+the identity maps, so the observation on polynomial tests applies.
+Denote the resulting maps by $T',S'$. Take $T=(T')^*$, $S=(S')^*$.
+These maps still commute with their respective group actions because
+$\rho(b)^*=\rho(b)$ for all $b\in H$. The matrices just tested on the
+complementary sets are $M_b^*$, since $(L_1 L_2)^*=L_1^*L_2^*$.
+
+For every invertible $L$ one has
+\begin{equation}\label{eq:complement}
+                 \Delta_s(L^*)=\frac{\Delta_{s^c}(L)}{\det L}.
+\end{equation}
+Indeed, put $D_s=\diag(\ind_s)$. The matrix $L^{-1}D_s+D_{s^c}$ has
+determinant $\Delta_s(L^{-1})=\Delta_s(L^*)$. Multiplication on the left
+by $L$ gives $D_s+LD_{s^c}$, of determinant $\Delta_{s^c}(L)$.
+Thus the complementary test exchanges $\xi$ and $\eta$ and divides
+both by $\det M_1\det M_g$. This preserves nonvanishing in
+\eqref{eq:test}. Every position now has a witness.
+
+\paragraph{The first line.}
+Write $u$ for the first column of $U$, and $u_x$ for its coordinate at
+$(x,1)$. For each $z\in H\setminus P$ impose the additional test
+\[
+                         u_1^2-u_z u_{z^{-1}}\ne 0.
+\]
+This is a two-row minor of $u$ and $\rho(z)u$. To meet the test, choose
+a nonzero coordinate $x_0$ of the first column of $U_0$. On the first
+copy define $(Tv)_a=v_{ax_0}$ for $a\in P$ and zero for $a\notin P$.
+Take zero on other copies. This map is $P$-equivariant and gives
+$u_1\ne0$, $u_z=0$. The extra tests have total degree at most $2h$.
+
+Apply the polynomial observation to all positions and these last tests.
+The full determinant at the last position makes $U,W$ invertible.
+The first column is fixed by $P$, by adaptedness, and its line is
+moved by every $z\notin P$.
+\end{proof}
+
+\subsection{Removing the diagonal}
+
+Take $U,W$ as in Lemma~\ref{lem:flags}. For $b=1,g$ choose an upper
+unitriangular matrix $R_b$ such that $L_b=M_bR_b$ is lower triangular.
+Indeed one can clear each column above its diagonal position by adding
+a combination of the earlier columns, because the earlier leading
+submatrix is invertible. The leading minors do not change, so the
+$i$th diagonal entry of $L_b$ is $\lambda_i(M_b)$.
+
+Use the columns of $W R_1$ as the new basis, and denote the matrices
+of $H$ in this basis by $F(z)$. Then $F(Q)$ is upper unitriangular.
+Since $U^\tr W R_1=L_1$ we have
+\begin{equation}\label{eq:tri}
+        U^\tr\rho(z)=(L_1 F(z)L_1^{-1})U^\tr .
+\end{equation}
+For $z\in P$ the matrix in parentheses is lower unitriangular, by
+adaptedness of $U$ applied to $z^{-1}$ and transposition. Thus $F(P)$
+is lower unitriangular. Conversely if $F(z)$ is lower triangular, the
+first row in \eqref{eq:tri} shows that $\rho(z^{-1})$ preserves the
+first column line of $U$. Hence $z\in P$. Finally
+\begin{equation}\label{eq:lr}
+      F(g)=L_1^{-1}L_g\, R_g^{-1}R_1=L R ,
+\end{equation}
+where $L$ is lower triangular with diagonal $(a_i)$, and $R$ is upper
+unitriangular. In particular $L$ is invertible, but its diagonal is
+exactly what prevents this expression from being a product of the
+required kind.
+
+We remove all the diagonal entries by one construction. The choice of
+the number of copies below makes the determinant of each new diagonal
+block equal to $1$. The condition $a^p\ne a$ allows a rank-one change
+from a scalar matrix.
+
+\begin{lemma}\label{lem:twist}
+Let $a\in k$ with $a^p\ne a$ and put $r=q-p$. The matrix
+\[
+                 \diag(\underbrace{a,\ldots,a}_{r-1},a^p)
+\]
+is similar over $k$ to a product of a lower unitriangular matrix and an
+upper unitriangular matrix, in that order.
+\end{lemma}
+
+\begin{proof}
+Index coordinates from $0$ to $r-1$. Put $c_i=(1-a)a^{-i}$ and write
+$\ind$ for the all-ones column. The telescoping sum
+\[
+   \ind^\tr c=\sum_{i=0}^{r-1}\bigl(a^{-i}-a^{1-i}\bigr)
+              =a^{1-r}-a=a^p-a
+\]
+uses $a^{q-1}=1$. Thus $C=aI+c\ind^\tr$ acts by $a$ on
+$\ker\ind^\tr$ and by $a^p$ on the complementary line $kc$. For
+the factorization let $D_-$ and $D_+$ be lower and upper unitriangular
+with entries
+\[
+         (D_-)_{ij}=c_i a^j\quad(j<i),\qquad
+         (D_+)_{ij}=1-a\quad(i<j).
+\]
+The terms with intermediate index $\ell<\min(i,j)$ in the $(i,j)$
+entry of the product sum to
+$c_i\sum_{\ell<\min(i,j)}a^\ell(1-a)=c_i(1-a^{\min(i,j)})$.
+Adding the remaining term, and using $c_i a^i=1-a$, gives $c_i$ off
+the diagonal and $a+c_i$ on it. Hence $C=D_-D_+$.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:weak}]
+Take $r-1$ copies of $F$ and one copy with the entries raised to the
+$p$th power. Order the coordinates now by old position first and
+then by copy. Each entry $s$ becomes a diagonal block
+$\diag(s,\ldots,s,s^p)$. This gives a faithful representation since
+Frobenius is a field automorphism. Change the basis in each block so
+that the corresponding diagonal block of $L$ in \eqref{eq:lr} becomes
+$D_{i,-}D_{i,+}$ as in Lemma~\ref{lem:twist}. Write
+$\widehat L,\widehat R$ for the resulting matrices and put
+$D_+=\diag_i(D_{i,+})$. Then the image of $g$ is
+\[
+             (\widehat L D_+^{-1})(D_+\widehat R).
+\]
+The first matrix is lower unitriangular and the second is upper
+unitriangular. Indeed the original $R$ had diagonal $1$, so its new
+diagonal blocks are identity matrices.
+
+Likewise the images of $P$ and $Q$ are still lower and upper
+unitriangular. If $z\in H$ now has lower triangular matrix,
+all its blocks strictly above the block diagonal are zero. The basis
+changes within the blocks preserve the zero blocks in both directions,
+so the original $F(z)$ was lower triangular. We proved that this
+forces $z\in P$. Take $D=\GL_{Nr}(k)$ and $X,Y$ its lower and upper
+unitriangular subgroups. They are disjoint $p$-groups and have all
+the required properties.
+\end{proof}
+
+\section{Controlling conjugacy by coset weights}\label{sec:cosets}
+
+We now construct a finite overgroup in which separation is preserved.
+The difficulty is that conjugation in the linear group can identify
+elements of the two unipotent subgroups. We will detect a proposed
+conjugator by a sum over cosets.
+
+\subsection{Two copies and an orbit sum}
+
+Let $D$ be finite, $H,Y\le D$ and $C\le H\cap Y$. There is no
+assumption on their orders. Think of the left cosets in $E=D/C$ as
+edges with endpoints in $D/H$ and $D/Y$. Write $\delta_d$ for the
+unit vector at $dC$, and $M=\F_p^E$ for the space of weights on the
+edges. In $M\rtimes D$ the product is
+\[
+             (v,a)(w,d)=(v+a w,ad),\qquad
+             (a w)(e)=w(a^{-1}e).
+\]
+Use two embeddings of $D$, given by
+\[
+       \iota(a)=(0,a),\qquad
+       \jmath(a)=(\delta_1-\delta_a,a).
+\]
+The second is obtained from the first by conjugation by $(\delta_1,1)$.
+They agree precisely on $C$.
+
+For $f:E\to\F_p$ write $f(d)$ for $f(dC)$ and let
+$\langle w,f\rangle=\sum_{e\in E}w(e)f(e)$. Define $\mathcal D$ to
+consist of those $(w,d)$ satisfying
+\begin{equation}\label{eq:boundary}
+ \begin{aligned}
+ \langle w,f\rangle&= f(1)-f(d) &&\text{for $f$ pulled back from $D/H$},\\
+ \langle w,f\rangle&=0          &&\text{for $f$ pulled back from $D/Y$}.
+ \end{aligned}
+\end{equation}
+Both classes of tests are stable under left translation. Hence on
+multiplying two elements the right sides telescope, because
+$\langle d w',f\rangle=\langle w',f(d\,\cdot)\rangle$. Thus the solution set contains the identity and is closed under
+multiplication. Since it is finite, it is a subgroup. It contains $\iota(H)$ and $\jmath(Y)$. Also
+\begin{equation}\label{eq:meet}
+                    \iota(H)\cap\jmath(Y)=\iota(C).
+\end{equation}
+Indeed equality of two images forces equality of their projections,
+and $\delta_d=\delta_1$ forces $d\in C$.
+
+\begin{lemma}[Orbit sum]\label{lem:sum}
+Suppose $a$ has $p$-power order and, for $\epsilon=0$ or $1$,
+\[
+     (v,a)(w,d)=(w,d)\bigl(\epsilon(\delta_1-\delta_b),b\bigr).
+\]
+Let $f$ be invariant under $a$. Suppose $v$ vanishes on the support
+of $f$ and $a$ has no fixed edge in that support. Then
+\begin{equation}\label{eq:balance}
+                   \langle w,f\rangle+\epsilon f(d)=0.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We have $ad=db$. With $t=w+\epsilon\delta_d$ the equation on weights
+is $v=t-a t$. Thus $t$ is constant on every $a$-orbit in the support
+of $f$. Each such orbit has size divisible by $p$, so its contribution
+to $\langle t,f\rangle$ is zero.
+\end{proof}
+
+For $Z\le D$ and $L=H$ or $Y$, write $m_{Z,L}$ for the indicator of
+the edges $dC$ with $d\in ZL$. This is well defined since $C\le L$.
+It is a test from $D/L$ and is invariant under $Z$. We shall repeatedly
+use the following elementary fact. If
+\begin{equation}\label{eq:avoids}
+               Z\cap lCl^{-1}=1\qquad(l\in L),
+\end{equation}
+then no $1\ne a\in Z$ fixes an edge in the support of $m_{Z,L}$.
+Indeed if $a$ fixes $zlC$ with $z\in Z$, then
+$z^{-1}az\in Z\cap lCl^{-1}$.
+
+\begin{lemma}\label{lem:vertex}
+Suppose $Z\le H$ and $Z\sep_H C$. Let $1\ne a\in Z$ have $p$-power
+order. In $\mathcal D$, the element $\iota(a)$ is not conjugate to
+any element of $\jmath(Y)$. If
+$\iota(a)(w,d)=(w,d)\iota(b)$ for $b\in H$ and $(w,d)\in\mathcal D$,
+then $d\in H$.
+\end{lemma}
+
+\begin{proof}
+Take $f=m_{Z,H}$, which is the indicator of $H$ on $D/C$.
+Condition \eqref{eq:avoids} holds. The two equations
+\eqref{eq:boundary} and \eqref{eq:balance} give
+$1-f(d)+\epsilon f(d)=0$. For $\epsilon=1$ this is impossible. For
+$\epsilon=0$ it says $d\in H$.
+\end{proof}
+
+\subsection{Lifting a single factorization}
+
+We keep track of an optional third subgroup $R$. Taking $R=1$ gives
+the step needed for Shunkov's question.
+
+\begin{proposition}\label{prop:step}
+Suppose $H$ is finite, $P,Q,R\le H$ are pairwise separated in $H$,
+and $P,Q$ are $p$-groups. Given $g\in H$, there is a finite overgroup
+$H'$ with $p$-subgroups $P',Q'$ such that
+\[
+ P'\cap H=P,\qquad Q'\cap H=Q,\qquad g\in P'Q',
+\]
+and $P',Q',R$ are pairwise separated in $H'$.
+\end{proposition}
+
+\begin{proof}
+Apply Lemma~\ref{lem:weak} to obtain $D,X,Y$. Form $\mathcal D$ as
+above with $C=Q$, take $H'=\mathcal D$, and embed $H$ by $\iota$.
+Define
+\[
+ \begin{split}
+   f&=m_{X,H}-m_{X,Y},\\
+   P'&=\{(v,a)\in\mathcal D\mid a\in X,\ v(e)=0
+                                  \text{ whenever } f(e)\ne0\},\\
+   Q'&=\jmath(Y).
+ \end{split}
+\]
+The support of $f$ consists of the edges with just one endpoint in
+the union of the $X$-orbits of the vertices $H$ and $Y$. It is
+$X$-invariant, so $P'$ is a subgroup. Its projection lies in $X$ and
+the kernel is elementary abelian. Thus both new subgroups are $p$-groups. The trace of $P'$ on $H$ is
+$X\cap H=P$ and that of $Q'$ is $C=Q$ by \eqref{eq:meet}.
+
+Write $g=xy$ with $x\in X$, $y\in Y$. Then
+\[
+             \iota(g)\jmath(y)^{-1}=(\delta_g-\delta_x,x).
+\]
+Both $g$ and $x$ belong to $XH\cap XY$, so $f$ vanishes at their
+edges. This puts the displayed element in $P'$ and gives the required
+factorization.
+
+To check separation, consider a nonidentity $(v,a)\in P'$ conjugate
+by $(w,d)\in\mathcal D$ to $\jmath(b)$ with $b\in Y$, or to $\iota(b)$
+with $b\in H$. Thus $a=dbd^{-1}\ne1$, since either copy projects
+injectively. Condition \eqref{eq:avoids} holds for $Z=X$ at both
+ends. At $H$ it follows from $X\cap H=P$ and $P\sep_H Q$. At $Y$
+it follows from $X\cap Y=1$. We may therefore apply the orbit sum
+to $f$. Substituting \eqref{eq:boundary} into \eqref{eq:balance} gives
+\begin{equation}\label{eq:cut}
+   1-m_{X,H}(d)+\epsilon\bigl(m_{X,H}(d)-m_{X,Y}(d)\bigr)=0 .
+\end{equation}
+
+For $\jmath(b)$ we have $\epsilon=1$, so $d\in XY$. Write $d=x_0y_0$.
+Then $x_0^{-1}a x_0=y_0 b y_0^{-1}\in X\cap Y$, a contradiction.
+This proves $P'\sep_{H'} Q'$.
+
+For $\iota(b)$ we have $\epsilon=0$, so $d\in XH$. Writing $d=x_0h_0$
+gives $h_0 b h_0^{-1}=x_0^{-1}a x_0\in X\cap H=P$. In particular
+$b$ cannot belong to $R$. This proves $P'\sep_{H'}\iota(R)$.
+Finally if a nonidentity element of $\iota(R)$ were conjugate to
+an element of $Q'$, it would have $p$-power order. Lemma~\ref{lem:vertex}
+applied to $Z=R$ excludes this, since $R\sep_H Q$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:finite}]
+Necessity was proved after the statement. For sufficiency, list the
+elements of $H$ and apply Proposition~\ref{prop:step} successively
+with $R=1$, replacing the ambient group and the two subgroups after
+each application. Earlier factorizations persist and traces compose.
+After this finite list the new product contains $H$ and the two
+subgroups are separated in the final finite group.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:negative}]
+Start with $H_0=S_5$ and $P_0=Q_0=1$. Apply the strengthened conclusion
+of Theorem~\ref{thm:finite} repeatedly to obtain inclusions of finite
+groups and their marked subgroups, with
+\[
+             H_n\subseteq P_{n+1}Q_{n+1}\subseteq H_{n+1},
+             \qquad P_{n+1}\sep_{H_{n+1}}Q_{n+1}.
+\]
+Set $G=\bigcup H_n$, $A=\bigcup P_n$ and $B=\bigcup Q_n$.
+Every finite set in $G$ lies in one stage, so $G$ is countable and
+locally finite. The same observation gives $A\cap B=1$ and shows
+that every finitely generated subgroup of either factor is a finite
+$p$-group, hence nilpotent. Every element is covered at the next
+stage, so $G=AB$. Since $S_5\le G$, local solubility fails. Also
+$G$ must be infinite, since a finite product of this form would be
+a $p$-group.
+\end{proof}
+
+\section{Realizing all the finite traces}\label{sec:universal}
+
+A stage consists of a finite group $H$ with three pairwise separated
+subgroups $P,Q,R$ as in Proposition~\ref{prop:step}. An embedding of
+stages is required to preserve and reflect membership in all three
+subgroups. We have seen how to cover $H$ in a later stage, using
+Proposition~\ref{prop:step} once for each element. We next enlarge $R$.
+
+\begin{lemma}\label{lem:glue}
+If $R$ embeds in a finite group $Y$, there is an embedding into a new
+stage in which the third subgroup is a copy of $Y$ inducing the given
+embedding on $R$. The first two subgroups can be left unchanged.
+\end{lemma}
+
+\begin{proof}
+First embed $H$ and $Y$ in a common finite permutation group $D$ with
+the two copies of $R$ identified. Use $[Y:R]$ copies of the regular
+action of $H$ and $[H:R]$ copies of the regular action of $Y$. On
+restriction, both are free $R$-sets with $[H:R][Y:R]$ orbits, so we
+can identify the two underlying sets equivariantly for $R$.
+
+Now take $\mathcal D$ of Section~\ref{sec:cosets} with $C=R$.
+Take the subgroups $\iota(P),\iota(Q),\jmath(Y)$. Equation
+\eqref{eq:meet} gives the required third trace. Lemma~\ref{lem:vertex}
+with $Z=P$ or $Q$ separates the first two subgroups from the third.
+If a nonidentity element of $\iota(P)$ were conjugate to an element
+of $\iota(Q)$, the same lemma would put the projection of the
+conjugator in $H$, contrary to separation there.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:universal}]
+List the stages up to isomorphism as $V_0,V_1,\ldots$ using finite
+multiplication tables with three marked subsets. There are two further
+elementary observations.
+
+First, the direct product of two stages with the coordinatewise
+subgroups is again a stage. Separation can be checked in each
+coordinate, and both inclusions are embeddings of stages.
+
+Second, for a positive integer $n$ let $R$ act by $n!$ copies of its
+regular action and let $Y$ be the full symmetric group of this set.
+Whenever $u:I\to R$ and $v:I\to J$ are embeddings with $|J|\le n$,
+the action of $I$ via $u$ extends to a faithful action of $J$ via $v$.
+In fact it is free with $[R:u(I)]n!$ orbits. The index $[J:v(I)]$
+divides this number, so an appropriate number of regular $J$-orbits,
+restricted to $I$, gives an isomorphic $I$-set. Transporting the
+action along such an isomorphism gives the desired extension into
+the same $Y$ for every such problem.
+
+Start with the trivial stage. At step $n$ cover the entire current
+group by the first two subgroups in a later stage. Apply
+Lemma~\ref{lem:glue} to its third subgroup using the symmetric group
+just described, then take the direct product with $V_n$. Use $0!=1$
+at the initial step, when the size requirement is empty. Take the
+increasing union, writing $G$ for the group and $A,B,K$ for the
+three subgroups.
+
+As before $G$ is countable and locally finite, $A,B$ are $p$-groups
+and $G=AB$. Any failure of separation would be witnessed by two
+elements and a conjugator in a common finite stage. Also the trace of
+each union subgroup on any stage is precisely the subgroup marked at
+that stage. Indeed membership witnessed at any other stage may be
+tested at a common later stage and reflected back. It follows from
+the inclusion of the $V_n$ that every admissible triple of traces
+occurs. Conversely, an embedding reflects the $p$-group conditions on
+the first two traces and the three separation conditions.
+
+Given finite $I,J$ and embeddings $u:I\to K$, $v:I\to J$, take a
+stage of index $n\ge |J|$ containing $u(I)$ in its third subgroup.
+The construction at that step supplies the required extension. Any
+countable locally finite group is a union of an increasing sequence of
+finite subgroups starting at the trivial group. Embed these successively
+in $K$, extending the preceding map at each step. Their union is the
+required embedding. In particular $K$ contains finite groups of
+arbitrarily large order and a copy of $S_5$, giving all the assertions
+of Theorem~\ref{thm:negative} for this same $G$.
+\end{proof}
+
+\section{Formal verification}
+
+The Lean formalization uses the stable Lean~4.37.0 release and Mathlib.
+The first four examples in \texttt{Interface.lean} state the results using only
+Lean and Mathlib definitions. In particular
+$G=AB$ is equality of the pointwise product of the two underlying sets
+with the full set. The local hypotheses and conclusion quantify over
+finitely generated subgroups. The fifth example derives uniqueness of the factors and
+exhibits a finite nonsoluble subgroup. The following declarations are in the
+namespace \texttt{Shunkov}.
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Declaration & Statement\\
+\midrule
+\texttt{kourovka\_2\_84} & Negation of Shunkov's proposed implication\\
+\texttt{counterexample} & Theorem~\ref{thm:negative}, including the embedding of $S_5$\\
+\texttt{finite\_cover\_iff} & Equivalence in Theorem~\ref{thm:finite}\\
+\texttt{universal\_factorization} & Extension property and traces of Theorem~\ref{thm:universal}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The formal proof builds the single increasing system of
+Section~\ref{sec:universal} and obtains the counterexample from it.
+The separate proof of Theorem~\ref{thm:negative} above shows which
+steps suffice for the negative answer. Neither construction requires
+a classification of finite simple groups. No assertion is made about
+factorizations in which both factors are nilpotent of bounded class.
+
+\paragraph{Provenance.}
+AI coding agents operated by Ali Uyar assisted with mathematical development, Lean formalization, computation, testing, and exposition. The formal checks cover the Lean statements identified in this paper. Independent human peer review is pending.
+
+\begin{thebibliography}{99}\small\raggedright
+
+\bibitem{Amberg}
+B.~Amberg, \emph{Some results and problems about factorized groups},
+in F.~de Giovanni and M.~L.~Newell (eds.),
+\emph{Infinite Groups 1994}, de Gruyter, Berlin, 1996, 1--22.
+\doi{10.1515/9783110810387-003}.
+
+\bibitem{AFG}
+B.~Amberg, S.~Franciosi and F.~de Giovanni, \emph{Products of Groups},
+Oxford Mathematical Monographs, Clarendon Press, Oxford, 1992.
+
+\bibitem{Belyaev}
+V.~V.~Belyaev, \emph{Locally finite simple groups as a product of two
+inert subgroups}, Algebra and Logic \textbf{31} (1992), 216--221.
+\doi{10.1007/BF02259930}.
+
+\bibitem{DalleMolle}
+M.~Dalle Molle, \emph{Sylow subgroups which are maximal in the universal
+locally finite group of Philip Hall}, J.~Algebra \textbf{215} (1999),
+229--234. \doi{10.1006/jabr.1998.7685}.
+
+\bibitem{Radical}
+S.~Franciosi, F.~de Giovanni and Y.~P.~Sysak, \emph{On locally finite
+groups factorized by locally nilpotent subgroups},
+J.~Pure Appl. Algebra \textbf{106} (1996), 45--56.
+\doi{10.1016/0022-4049(95)00004-6}.
+
+\bibitem{FGS}
+S.~Franciosi, F.~de Giovanni and Y.~P.~Sysak, \emph{An extension of the
+Kegel--Wielandt theorem to locally finite groups},
+Glasgow Math. J. \textbf{38} (1996), 171--176.
+\doi{10.1017/S0017089500031402}.
+
+\bibitem{Hall}
+P.~Hall, \emph{Some constructions for locally finite groups},
+J.~London Math. Soc. \textbf{34} (1959), 305--319.
+\doi{10.1112/jlms/s1-34.3.305}.
+
+\bibitem{Hofling}
+B.~H\"ofling, \emph{Subgroups of locally finite products of locally
+nilpotent groups}, Glasgow Math. J. \textbf{41} (1999), 323--343.
+\doi{10.1017/S0017089599000294}.
+
+\bibitem{Kegel}
+O.~H.~Kegel, \emph{Produkte nilpotenter Gruppen}, Arch. Math.
+\textbf{12} (1961), 90--93. \doi{10.1007/BF01650529}.
+
+\bibitem{KN}
+E.~I.~Khukhro and V.~D.~Mazurov (eds.), \emph{Unsolved Problems in
+Group Theory. The Kourovka Notebook}, no.~21, Novosibirsk, 2026,
+Problem~2.84 (V.~P.~Shunkov, second issue), p.~9.
+\href{https://arxiv.org/abs/1401.0300v52}{arXiv:1401.0300v52}.
+
+\bibitem{LNG}
+B.~Li, T.~Nasybullov and L.~Gong, \emph{Exact factorization by
+nilpotent subgroups, and a skew brace with nilpotent multiplicative
+group and non-solvable additive group}, preprint, 2026.
+\href{https://arxiv.org/abs/2612.14315v1}{arXiv:2612.14315v1}.
+
+\bibitem{Sysak}
+Y.~P.~Sysak, \emph{Some examples of factorized groups and their
+relation to ring theory}, in F.~de Giovanni and M.~L.~Newell (eds.),
+\emph{Infinite Groups 1994}, de Gruyter, Berlin, 1996, 257--270.
+\doi{10.1515/9783110810387-026}.
+
+\bibitem{Wielandt}
+H.~Wielandt, \emph{\"Uber Produkte von nilpotenten Gruppen},
+Illinois J. Math. \textbf{2} (1958), 611--618.
+\doi{10.1215/ijm/1255448333}.
+
+\end{thebibliography}
+\end{document}
